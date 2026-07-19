@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Makai — Dashboard Apertura</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root {
+  --bg:#F7F6F2;--surface:#fff;--border:#E8E4DC;--border-strong:#D0CBC0;
+  --text:#1A1714;--text-2:#6B6560;--text-3:#A8A29A;
+  --red:#C8321A;--orange:#D4700A;--green:#237A4B;--blue:#1A4F8A;--purple:#5B2D8A;
+  --radius:10px;--shadow:0 1px 3px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:230px;flex-shrink:0;background:var(--text);color:#fff;padding:20px 0;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100}
+.sidebar-logo{padding:0 20px 16px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:10px}
+.sidebar-logo h2{font-size:16px;font-weight:800;letter-spacing:-.3px;color:#fff}
+.sidebar-logo p{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px}
+.sb-label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:10px 20px 4px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:7px 20px;font-size:12px;font-weight:500;color:rgba(255,255,255,.6);cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.sb-item:hover{color:#fff;background:rgba(255,255,255,.06)}
+.sb-item.active{color:#fff;border-left-color:#fff;background:rgba(255,255,255,.08)}
+.sb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sb-count{font-size:10px;color:rgba(255,255,255,.35);margin-left:auto}
+.sb-progress{margin:14px 20px 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.sb-prog-label{font-size:10px;color:rgba(255,255,255,.4);margin-bottom:6px;display:flex;justify-content:space-between}
+.sb-prog-label span{color:rgba(255,255,255,.8);font-weight:700}
+.sb-prog-bar{height:4px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}
+.sb-prog-fill{height:100%;background:#fff;border-radius:2px;transition:width .4s}
+.avatar{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0}
+.sb-user-chip{display:flex;align-items:center;gap:7px;padding:5px 20px;cursor:pointer;transition:all .15s;font-size:11px;font-weight:600;color:rgba(255,255,255,.65)}
+.sb-user-chip:hover{background:rgba(255,255,255,.08);color:#fff}
+.main{margin-left:230px;flex:1;padding:24px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.topbar-left h1{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.topbar-left p{font-size:11px;color:var(--text-2);margin-top:2px}
+.topbar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:inherit}
+.btn-primary{background:var(--text);color:#fff}
+.btn-primary:hover{background:#333}
+.btn-secondary{background:var(--surface);color:var(--text);border:.5px solid var(--border-strong)}
+.btn-secondary:hover{background:var(--bg)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.kpi-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow)}
+.kpi-label{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.kpi-value{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.kpi-sub{font-size:10px;color:var(--text-3);margin-top:2px}
+.kpi-card.k-red .kpi-value{color:var(--red)}
+.kpi-card.k-green .kpi-value{color:var(--green)}
+.kpi-card.k-orange .kpi-value{color:var(--orange)}
+.filtros-bar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;padding:10px 13px;background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);align-items:center}
+.filtros-label{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-right:2px;white-space:nowrap}
+.filtro-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;border:.5px solid var(--border-strong);font-size:11px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--text-2);transition:all .15s;white-space:nowrap;font-family:inherit}
+.filtro-btn:hover{border-color:var(--text);color:var(--text)}
+.filtro-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
+.filtro-btn.f-critica.active{background:var(--red);border-color:var(--red)}
+.filtro-sep{width:1px;height:16px;background:var(--border);margin:0 1px}
+.resp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
+.resp-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.resp-card-header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:.5px solid var(--border)}
+.resp-card-name{font-size:13px;font-weight:700}
+.resp-card-meta{font-size:11px;color:var(--text-3);margin-top:1px}
+.resp-tareas{padding:6px 8px 8px}
+.resp-tarea{display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:7px;cursor:pointer;transition:background .12s}
+.resp-tarea:hover{background:var(--bg)}
+.resp-tarea.done .resp-tarea-title{text-decoration:line-through;color:var(--text-3)}
+.resp-tarea.critica{border-left:2px solid var(--red)}
+.resp-check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border-strong);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.resp-tarea.done .resp-check{background:var(--text);border-color:var(--text)}
+.resp-check-icon{display:none;color:#fff;font-size:9px;font-weight:800}
+.resp-tarea.done .resp-check-icon{display:block}
+.resp-tarea-title{font-size:12px;font-weight:500;color:var(--text);line-height:1.4}
+.resp-tarea-meta{font-size:10px;color:var(--text-3);margin-top:2px}
+.resp-empty{padding:14px;font-size:12px;color:var(--text-3);text-align:center}
+.seccion{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+.seccion-header{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:.5px solid var(--border);cursor:pointer;user-select:none}
+.seccion-header:hover{background:var(--bg)}
+.sec-title-wrap{flex:1;min-width:0}
+.sec-title{font-size:13px;font-weight:700;outline:none;border:none;background:transparent;color:var(--text);width:100%;cursor:text;font-family:inherit}
+.sec-title:focus{background:#f0f4ff;border-radius:4px;padding:1px 4px}
+.sec-sub{font-size:10px;color:var(--text-3);margin-top:1px}
+.sec-meta{display:flex;align-items:center;gap:8px}
+.sec-prog{font-size:11px;font-weight:600;color:var(--text-2)}
+.sec-actions{display:flex;gap:3px}
+.icon-btn{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:none;background:transparent;color:var(--text-3);cursor:pointer;font-size:13px;transition:all .15s}
+.icon-btn:hover{background:var(--bg);color:var(--text)}
+.icon-btn.danger:hover{background:#fef2f2;color:var(--red)}
+.tareas-list{padding:5px 7px 7px}
+.tarea-row{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border-radius:8px;margin-bottom:2px;transition:background .12s}
+.tarea-row:hover{background:var(--bg)}
+.tarea-row:hover .tarea-actions{opacity:1}
+.tarea-row.done .tarea-title-input{text-decoration:line-through;color:var(--text-3)}
+.tarea-row.critica{border-left:2px solid var(--red)}
+.tarea-row.oculta{display:none}
+.check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border-strong);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s;background:#fff;cursor:pointer}
+.tarea-row.done .check{background:var(--text);border-color:var(--text)}
+.check-icon{display:none;color:#fff;font-size:10px;font-weight:800}
+.tarea-row.done .check-icon{display:block}
+.tarea-body{flex:1;min-width:0}
+.tarea-title-input{font-size:12px;font-weight:500;color:var(--text);outline:none;border:none;background:transparent;width:100%;line-height:1.4;font-family:inherit}
+.tarea-title-input:focus{background:#f0f4ff;border-radius:3px;padding:1px 4px}
+.tarea-meta-row{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700;white-space:nowrap}
+.tag-critica{background:#fef2f2;color:var(--red)}
+.mes-badge{font-size:9px;color:var(--text-3);font-weight:600}
+.resp-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;color:#fff}
+.tarea-actions{display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.add-tarea{display:flex;align-items:center;gap:7px;padding:5px 9px;margin:0 7px 5px;border:1px dashed var(--border-strong);border-radius:7px;cursor:pointer;color:var(--text-3);font-size:12px;transition:all .15s}
+.add-tarea:hover{border-color:var(--text);color:var(--text);background:var(--bg)}
+.add-sec-btn{display:flex;align-items:center;gap:8px;padding:11px 15px;border:1.5px dashed var(--border-strong);border-radius:var(--radius);cursor:pointer;color:var(--text-2);font-size:12px;font-weight:600;transition:all .15s;background:transparent;width:100%;margin-bottom:12px;font-family:inherit}
+.add-sec-btn:hover{border-color:var(--text);color:var(--text);background:var(--surface)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border-radius:12px;padding:22px;width:100%;max-width:500px;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:16px}
+.fg{margin-bottom:13px}
+.fg label{display:block;font-size:10px;font-weight:700;color:var(--text-2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.fi,.fs,.ft{width:100%;padding:8px 10px;border:.5px solid var(--border-strong);border-radius:7px;font-size:13px;font-family:inherit;color:var(--text);background:var(--bg);outline:none}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--text);background:#fff}
+.ft{resize:vertical;min-height:60px}
+.form-row{display:flex;gap:10px}
+.form-row .fg{flex:1}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.cb-row{display:flex;align-items:center;gap:8px}
+.cb-row input[type=checkbox]{width:15px;height:15px;accent-color:var(--red)}
+.cb-row label{font-size:12px;color:var(--text);font-weight:500;cursor:pointer}
+.resp-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.resp-pill{padding:5px 12px;border-radius:20px;border:.5px solid var(--border-strong);font-size:11px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--text-2);transition:all .15s;display:flex;align-items:center;gap:5px}
+.resp-pill:hover{border-color:var(--text);color:var(--text)}
+.resp-pill.selected{color:#fff;border-color:transparent}
+.resp-manage-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:.5px solid var(--border)}
+.resp-manage-row:last-child{border-bottom:none}
+.resp-manage-name{flex:1;font-size:12px;font-weight:600}
+.resp-add-row{display:flex;gap:8px;margin-top:10px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:10px 16px;border-radius:8px;font-size:12px;font-weight:600;z-index:999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#d0cec8;transition:background .3s;flex-shrink:0}
+.sync-dot.syncing{background:var(--orange);animation:pulse .8s infinite}
+.sync-dot.synced{background:var(--green)}
+.sync-dot.error{background:var(--red)}
+.sync-label{font-size:11px;color:var(--text-3)}
+.loading-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:12px}
+.loading-spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--text);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hidden{display:none}
+.responsables-view{display:none}
+@media(max-width:640px){.sidebar{display:none}.main{margin-left:0;padding:14px}}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="loading-spinner"></div>
+  <span style="font-size:13px;color:var(--text-2);font-weight:600">Connecting to Firebase...</span>
+</div>
+
+<div class="shell">
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <h2>🍦 Makai</h2>
+    <p>Dashboard de apertura</p>
+  </div>
+  <div class="sb-label">Vistas</div>
+  <div class="sb-item active" id="sb-cron" onclick="setVista('cronograma')"><span>📋</span> Cronograma</div>
+  <div class="sb-item" id="sb-resp" onclick="setVista('responsables')"><span>👥</span> Por responsable</div>
+  <div class="sb-label" style="margin-top:8px">Secciones</div>
+  <div id="sb-secciones"></div>
+  <div class="sb-label" style="margin-top:8px">Responsables</div>
+  <div id="sb-personas"></div>
+  <div class="sb-progress">
+    <div class="sb-prog-label">Progreso total <span id="sb-pct">0%</span></div>
+    <div class="sb-prog-bar"><div class="sb-prog-fill" id="sb-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 id="vista-titulo">Cronograma de apertura</h1>
+      <p id="topbar-sub">Conectando...</p>
+    </div>
+    <div class="topbar-right">
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="sync-dot" id="sync-dot"></div>
+        <span class="sync-label" id="sync-label">–</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="abrirModalCategorias()">🏷 Categorías</button>
+      <button class="btn btn-secondary btn-sm" onclick="abrirModalResponsables()">👤 Responsables</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportar()">⬇ Exportar</button>
+    </div>
+  </div>
+
+  <div class="kpi-row" id="kpis"></div>
+
+  <div class="filtros-bar" id="filtros-bar">
+    <span class="filtros-label">Filtrar</span>
+    <div id="filtros-din" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"></div>
+  </div>
+
+  <div id="cronograma-view">
+    <div id="secciones-container"></div>
+    <button class="add-sec-btn" onclick="abrirModalSeccion()">+ Agregar sección</button>
+  </div>
+
+  <div class="responsables-view hidden" id="responsables-view">
+    <div class="resp-grid" id="resp-grid"></div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL SECCION -->
+<div class="modal-overlay hidden" id="modal-seccion">
+  <div class="modal">
+    <h3 id="modal-sec-h">Nueva sección</h3>
+    <div class="fg"><label>Nombre</label><input class="fi" id="sec-nombre" placeholder="ej. Legal, Marketing..."></div>
+    <div class="form-row">
+      <div class="fg"><label>Período</label><input class="fi" id="sec-periodo" placeholder="ej. Jul–Ago 2026"></div>
+      <div class="fg"><label>Color</label>
+        <select class="fs" id="sec-color">
+          <option value="col-blue">Azul</option><option value="col-red">Rojo</option>
+          <option value="col-orange">Naranja</option><option value="col-green">Verde</option>
+          <option value="col-purple">Púrpura</option><option value="col-gray">Gris</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarSeccion()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAREA -->
+<div class="modal-overlay hidden" id="modal-tarea">
+  <div class="modal">
+    <h3 id="modal-tar-h">Nueva tarea</h3>
+    <div class="fg"><label>Título</label><input class="fi" id="tar-titulo" placeholder="ej. Contratar contador en Recife"></div>
+    <div class="fg"><label>Nota / detalle</label><textarea class="ft" id="tar-nota" placeholder="Contexto, pasos, links..."></textarea></div>
+    <div class="form-row">
+      <div class="fg"><label>Mes / semana</label><input class="fi" id="tar-mes" placeholder="ej. Jul sem 1"></div>
+      <div class="fg"><label>Categoría</label><select class="fs" id="tar-tag"></select></div>
+    </div>
+    <div class="fg">
+      <label>Responsable/s</label>
+      <div class="resp-pills" id="tar-resp-pills"></div>
+    </div>
+    <div class="cb-row">
+      <input type="checkbox" id="tar-critica">
+      <label for="tar-critica">🔴 Tarea crítica (bloquea apertura si se atrasa)</label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarTarea()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RESPONSABLES -->
+<div class="modal-overlay hidden" id="modal-responsables">
+  <div class="modal">
+    <h3>Gestionar responsables</h3>
+    <div id="resp-manage-list"></div>
+    <div class="resp-add-row">
+      <input class="fi" id="resp-nuevo-nombre" placeholder="Nombre" style="flex:1">
+      <input type="color" id="resp-nuevo-color" value="#3266ad" style="width:40px;padding:3px;border:.5px solid var(--border-strong);border-radius:7px">
+      <button class="btn btn-primary btn-sm" onclick="agregarResponsable()">+ Agregar</button>
+    </div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="cerrarModales()">Listo</button></div>
+  </div>
+</div>
+
+<!-- MODAL CATEGORIAS -->
+<div class="modal-overlay hidden" id="modal-categorias">
+  <div class="modal">
+    <h3>Gestionar categorías</h3>
+    <p style="font-size:11px;color:var(--text-3);margin-bottom:12px">Editá las existentes o agregá las tuyas.</p>
+    <div id="cat-manage-list"></div>
+    <div class="resp-add-row" style="margin-top:12px">
+      <input class="fi" id="cat-emoji" placeholder="🔧" style="width:50px;text-align:center">
+      <input class="fi" id="cat-nombre" placeholder="Nombre de la categoría" style="flex:1">
+      <input type="color" id="cat-color" value="#3266ad" style="width:40px;padding:3px;border:.5px solid var(--border-strong);border-radius:7px">
+      <button class="btn btn-primary btn-sm" onclick="agregarCategoria()">+ Agregar</button>
+    </div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="cerrarModales()">Listo</button></div>
+  </div>
+</div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ── FIREBASE CONFIG ───────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyDqCTwRAWJjrdUqObNtDeZnLwLM4uAQ5Fc",
+  authDomain: "makai-brasil.firebaseapp.com",
+  databaseURL: "https://makai-brasil-default-rtdb.firebaseio.com",
+  projectId: "makai-brasil",
+  storageBucket: "makai-brasil.firebasestorage.app",
+  messagingSenderId: "148428453637",
+  appId: "1:148428453637:web:bfc3441a0d2e1088c2296c"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ── REFS ──────────────────────────────────────────────────────
+const estadoRef   = ref(db, 'makai/estado');
+const respRef     = ref(db, 'makai/responsables');
+const catRef      = ref(db, 'makai/categorias');
+
+// ── DEFAULTS ──────────────────────────────────────────────────
+const RESPONSABLES_DEFAULT = [
+  { id:'r1', nombre:'Cami',    color:'#C8321A' },
+  { id:'r2', nombre:'Eduardo', color:'#1A4F8A' },
+  { id:'r3', nombre:'Pedro',   color:'#237A4B' },
+];
+
+const CATEGORIAS_DEFAULT = [
+  { id:'tag-legal', emoji:'⚖️', nombre:'Legal',      color:'#1a4a8a' },
+  { id:'tag-obra',  emoji:'🔨', nombre:'Obras',       color:'#7d4000' },
+  { id:'tag-maq',   emoji:'⚙️', nombre:'Maquinaria', color:'#5b21b6' },
+  { id:'tag-rrhh',  emoji:'👥', nombre:'RRHH',        color:'#0d6b50' },
+  { id:'tag-mkt',   emoji:'📱', nombre:'Marketing',   color:'#9d174d' },
+  { id:'tag-ops',   emoji:'📦', nombre:'Operaciones', color:'#334155' },
+  { id:'tag-fin',   emoji:'💰', nombre:'Financiero',  color:'#7f1d1d' },
+];
+
+const DATOS_INICIALES = { secciones:[
+  { id:'s1', nombre:'JULIO 2026 — Arranque total', periodo:'Mes 1 de 5', color:'col-red', abierta:true, tareas:[
+    { id:'t1',  titulo:'Contratar abogado y contador local en Recife', nota:'Primera semana. Sin esto no avanza nada legal.', tag:'tag-legal', mes:'Sem 1', critica:true, done:false, responsables:[] },
+    { id:'t2',  titulo:'Tramitar CPF en Consulado de Brasil', nota:'Si el dueño uruguayo aún no tiene CPF, esto bloquea la apertura de empresa.', tag:'tag-legal', mes:'Sem 1', critica:true, done:false, responsables:[] },
+    { id:'t3',  titulo:'Solicitar residencia permanente — Policía Federal Recife', nota:'Acuerdo bilateral Brasil–Uruguay: residencia permanente directa sin período previo.', tag:'tag-legal', mes:'Sem 1–2', critica:true, done:false, responsables:[] },
+    { id:'t4',  titulo:'Abrir empresa LTDA en Junta Comercial de Pernambuco', nota:'Con CRNM provisional o con Eduardo/Pedro como administrador nominal.', tag:'tag-legal', mes:'Sem 2–3', critica:true, done:false, responsables:[] },
+    { id:'t5',  titulo:'Relevamiento técnico completo del local', nota:'Medir m². Verificar potencia eléctrica (trifásico para Carpigiani).', tag:'tag-obra', mes:'Sem 1', critica:true, done:false, responsables:[] },
+    { id:'t6',  titulo:'Contratar arquitecto / diseñador gastronómico en Recife', nota:'Necesitás planos para habilitaciones. Buscar con experiencia en gastronomía.', tag:'tag-obra', mes:'Sem 2', critica:true, done:false, responsables:[] },
+    { id:'t7',  titulo:'Cotizar leasing Carpigiani: Aromaitalia BR y Mec 3 BR', nota:'Llamar esta semana. Pedir cotización, tiempo de entrega, servicio técnico en Recife.', tag:'tag-maq', mes:'Sem 1', critica:true, done:false, responsables:[] },
+    { id:'t8',  titulo:'Iniciar búsqueda de maestro heladero', nota:'Publicar en SENAI y Gelato Academy São Paulo.', tag:'tag-rrhh', mes:'Sem 1', critica:true, done:false, responsables:[] },
+    { id:'t9',  titulo:'Crear Instagram y TikTok de Makai', nota:'Empezar a postear ya: el local en proceso, sabores en desarrollo.', tag:'tag-mkt', mes:'Sem 2', critica:false, done:false, responsables:[] },
+    { id:'t10', titulo:'Abrir cuenta bancaria PJ en Brasil', nota:'Con CNPJ activo. Stone, Nubank PJ o Itaú.', tag:'tag-fin', mes:'Sem 3–4', critica:false, done:false, responsables:[] },
+  ]},
+  { id:'s2', nombre:'AGOSTO 2026 — Obras + maquinaria + equipo', periodo:'Mes 2 de 5', color:'col-orange', abierta:true, tareas:[
+    { id:'t11', titulo:'Obtener CNPJ y adhesión al Simples Nacional', nota:'Con empresa abierta, el contador gestiona la inscripción en la Receita Federal.', tag:'tag-legal', mes:'Ago sem 1', critica:true, done:false, responsables:[] },
+    { id:'t12', titulo:'Solicitar Alvará de Funcionamento — Prefeitura de Ipojuca', nota:'Primer permiso municipal. Necesitás CNPJ + contrato de uso del local + planos.', tag:'tag-legal', mes:'Ago sem 1–2', critica:true, done:false, responsables:[] },
+    { id:'t13', titulo:'Iniciar trámite Vigilância Sanitária Pernambuco', nota:'Puede tardar 60–90 días. Arrancar ahora.', tag:'tag-legal', mes:'Ago sem 1', critica:true, done:false, responsables:[] },
+    { id:'t14', titulo:'Firmar contrato de maquinaria (leasing o compra)', nota:'Confirmar entrega antes del 1 de octubre.', tag:'tag-maq', mes:'Ago sem 1', critica:true, done:false, responsables:[] },
+    { id:'t15', titulo:'Inicio de obras en el local', nota:'Prioridad: instalación eléctrica trifásica.', tag:'tag-obra', mes:'Ago sem 1', critica:true, done:false, responsables:[] },
+    { id:'t16', titulo:'Contratar maestro heladero', nota:'Tiene que llegar en septiembre para tener 2 meses de prueba antes de abrir.', tag:'tag-rrhh', mes:'Ago sem 2', critica:true, done:false, responsables:[] },
+    { id:'t17', titulo:'Pedir muestras a proveedores clave de Recife', nota:'Piracanjuba, Président, Sicao/Callebaut, Gustosía, De Marchi.', tag:'tag-ops', mes:'Ago sem 2–3', critica:false, done:false, responsables:[] },
+    { id:'t18', titulo:'Definir identidad visual y diseño del local', nota:'Paleta, tipografía, señalética exterior.', tag:'tag-mkt', mes:'Ago sem 2–3', critica:false, done:false, responsables:[] },
+  ]},
+  { id:'s3', nombre:'SEPTIEMBRE 2026 — Instalación + proveedores + personal', periodo:'Mes 3 de 5', color:'col-blue', abierta:false, tareas:[
+    { id:'t20', titulo:'Obras terminadas (estructura)', nota:'Eléctrica, plomería, revestimientos listos para recibir la maquinaria.', tag:'tag-obra', mes:'Sep sem 1–2', critica:true, done:false, responsables:[] },
+    { id:'t21', titulo:'Llegada e instalación de maquinaria Carpigiani', nota:'Prever 2–3 días para instalación y calibración.', tag:'tag-maq', mes:'Sep sem 2–3', critica:true, done:false, responsables:[] },
+    { id:'t22', titulo:'Maestro heladero comienza desarrollo de recetas', nota:'Calibrar máquina, desarrollar base láctea, probar 4 sabores clave.', tag:'tag-ops', mes:'Sep sem 3', critica:true, done:false, responsables:[] },
+    { id:'t23', titulo:'Reclutar vendedores, mozos y personal de apoyo', nota:'Los mejores perfiles se contratan antes de temporada.', tag:'tag-rrhh', mes:'Sep sem 1–2', critica:false, done:false, responsables:[] },
+    { id:'t24', titulo:'Cerrar contratos con proveedores principales', nota:'Definir frecuencia de entrega, volúmenes mínimos, condiciones de pago.', tag:'tag-ops', mes:'Sep sem 2', critica:true, done:false, responsables:[] },
+    { id:'t25', titulo:'Instalar sistema POS (Stone, Cielo o PagSeguro)', nota:'Terminal Pix + débito + crédito desde el día 1.', tag:'tag-ops', mes:'Sep sem 3', critica:false, done:false, responsables:[] },
+    { id:'t26', titulo:'Crear y optimizar Google Business Profile', nota:'Canal de adquisición más importante.', tag:'tag-mkt', mes:'Sep sem 1', critica:true, done:false, responsables:[] },
+  ]},
+  { id:'s4', nombre:'OCTUBRE 2026 — Producto + equipo + marca', periodo:'Mes 4 de 5', color:'col-purple', abierta:false, tareas:[
+    { id:'t28', titulo:'Carta de sabores definitiva (12–18 sabores)', nota:'6–8 italianos clásicos + 4–6 tropicales.', tag:'tag-ops', mes:'Oct sem 1–2', critica:true, done:false, responsables:[] },
+    { id:'t29', titulo:'Capacitación completa del equipo', nota:'Protocolo de atención, POS, apertura/cierre de caja.', tag:'tag-rrhh', mes:'Oct sem 2–3', critica:true, done:false, responsables:[] },
+    { id:'t30', titulo:'Terminaciones del local (pintura, señalética, iluminación)', nota:'El local tiene que estar fotogénico para la sesión de fotos.', tag:'tag-obra', mes:'Oct sem 1–2', critica:false, done:false, responsables:[] },
+    { id:'t31', titulo:'Sesión de fotografía y video profesional', nota:'Fotos del gelato en cono artesanal, la vitrina llena, el local.', tag:'tag-mkt', mes:'Oct sem 3', critica:true, done:false, responsables:[] },
+    { id:'t32', titulo:'Confirmar habilitación sanitaria (seguimiento activo)', nota:'Sin habilitación no se puede operar.', tag:'tag-legal', mes:'Oct sem 1', critica:true, done:false, responsables:[] },
+    { id:'t33', titulo:'Primer pedido de insumos a escala real', nota:'Stock para 2 semanas de alta temporada desde el día 1.', tag:'tag-fin', mes:'Oct sem 4', critica:false, done:false, responsables:[] },
+  ]},
+  { id:'s5', nombre:'NOVIEMBRE 2026 — Prueba real + lanzamiento', periodo:'Mes 5 de 5', color:'col-green', abierta:false, tareas:[
+    { id:'t35', titulo:'Soft opening — 2 semanas de operación de prueba', nota:'Con amigos y conocidos de Eduardo.', tag:'tag-ops', mes:'Nov sem 1–2', critica:true, done:false, responsables:[] },
+    { id:'t36', titulo:'Afinar recetas según feedback del soft opening', nota:'El maestro heladero ajusta overrun y estabilizantes si es necesario.', tag:'tag-ops', mes:'Nov sem 2–3', critica:false, done:false, responsables:[] },
+    { id:'t37', titulo:'Activar Google Ads para búsquedas locales', nota:'R$500–1.000 en Google Ads local.', tag:'tag-mkt', mes:'Nov sem 3', critica:false, done:false, responsables:[] },
+    { id:'t38', titulo:'Stock de insumos para temporada alta (dic–ene)', nota:'La crema Président y la pasta de pistacho pueden faltar en pico.', tag:'tag-fin', mes:'Nov sem 2', critica:true, done:false, responsables:[] },
+    { id:'t39', titulo:'Estrategia de apertura oficial 1 de diciembre', nota:'¿Degustación las primeras horas? ¿Colaboración con influencer local?', tag:'tag-mkt', mes:'Nov sem 1', critica:false, done:false, responsables:[] },
+    { id:'t40', titulo:'✅ APERTURA OFICIAL — 1 de diciembre de 2026', nota:'El Réveillon 2026–2027 es el primer gran pico.', tag:'tag-ops', mes:'1 dic', critica:true, done:false, responsables:[] },
+  ]},
+]};
+
+// ── STATE ─────────────────────────────────────────────────────
+let estado = null;
+let responsables = [];
+let categorias = [];
+let filtroActivo = 'todos';
+let vistaActual = 'cronograma';
+let editSecId = null;
+let editTarCtx = null;
+let tarRespSel = [];
+let saveTimer = null;
+let isListening = false;
+
+// ── HELPERS ───────────────────────────────────────────────────
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const uid = () => 'i'+Date.now()+Math.random().toString(36).slice(2,6);
+const colorHex = c => ({'col-red':'#C8321A','col-orange':'#D4700A','col-green':'#237A4B','col-blue':'#1A4F8A','col-purple':'#5B2D8A','col-gray':'#6B6560'})[c]||'#999';
+const initials = n => n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+const getCat = id => categorias.find(c=>c.id===id);
+const getResp = id => responsables.find(r=>r.id===id);
+const tagLabel = id => { const c=getCat(id); return c?c.emoji+' '+c.nombre:id; };
+
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+function setSync(s,label){ document.getElementById('sync-dot').className='sync-dot '+s; document.getElementById('sync-label').textContent=label; }
+
+// ── FIREBASE SAVE (debounced) ─────────────────────────────────
+function save(){
+  setSync('syncing','Saving...');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async()=>{
+    try {
+      await Promise.all([
+        set(estadoRef, estado),
+        set(respRef, responsables),
+        set(catRef, categorias),
+      ]);
+      setSync('synced','Saved ✓');
+    } catch(e){ setSync('error','Save error'); console.error(e); }
+  }, 600);
+}
+
+// ── FIREBASE LOAD + REALTIME LISTENER ─────────────────────────
+async function init(){
+  setSync('syncing','Connecting...');
+  try {
+    const [snapEstado, snapResp, snapCat] = await Promise.all([
+      get(estadoRef), get(respRef), get(catRef)
+    ]);
+    estado      = snapEstado.exists() ? snapEstado.val() : JSON.parse(JSON.stringify(DATOS_INICIALES));
+    responsables= snapResp.exists()   ? snapResp.val()   : JSON.parse(JSON.stringify(RESPONSABLES_DEFAULT));
+    categorias  = snapCat.exists()    ? snapCat.val()    : JSON.parse(JSON.stringify(CATEGORIAS_DEFAULT));
+
+    // ensure arrays
+    if(!Array.isArray(responsables)) responsables = Object.values(responsables);
+    if(!Array.isArray(categorias))   categorias   = Object.values(categorias);
+
+    document.getElementById('loading').style.display='none';
+    setSync('synced','Connected ✓');
+    renderTodo();
+
+    // realtime listeners — update UI when another user saves
+    onValue(estadoRef, snap=>{
+      if(!snap.exists()) return;
+      const fresh = snap.val();
+      // only update if different to avoid loop
+      if(JSON.stringify(fresh)!==JSON.stringify(estado)){ estado=fresh; renderTodo(); }
+    });
+    onValue(respRef, snap=>{
+      if(!snap.exists()) return;
+      const fresh = snap.val();
+      const arr = Array.isArray(fresh)?fresh:Object.values(fresh);
+      if(JSON.stringify(arr)!==JSON.stringify(responsables)){ responsables=arr; renderTodo(); }
+    });
+    onValue(catRef, snap=>{
+      if(!snap.exists()) return;
+      const fresh = snap.val();
+      const arr = Array.isArray(fresh)?fresh:Object.values(fresh);
+      if(JSON.stringify(arr)!==JSON.stringify(categorias)){ categorias=arr; renderTodo(); }
+    });
+
+  } catch(e){
+    setSync('error','Connection error');
+    document.getElementById('loading').style.display='none';
+    document.getElementById('topbar-sub').textContent='Could not connect to Firebase. Check your internet connection.';
+    console.error(e);
+  }
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+function renderTodo(){
+  renderKPIs(); renderSidebar(); renderFiltros(); renderSelectCat();
+  if(vistaActual==='cronograma') renderCronograma();
+  else renderVistaResp();
+  setTimeout(()=>{ if(filtroActivo!=='todos') aplicarFiltro(filtroActivo); },0);
+}
+
+function renderKPIs(){
+  const todas=estado.secciones.flatMap(s=>s.tareas);
+  const done=todas.filter(t=>t.done).length, total=todas.length;
+  const criticas=todas.filter(t=>t.critica&&!t.done).length;
+  const pct=total?Math.round(done/total*100):0;
+  const dias=Math.max(0,Math.round((new Date('2026-12-01')-new Date())/86400000));
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi-card ${pct<30?'k-red':pct<70?'k-orange':'k-green'}">
+      <div class="kpi-label">Progreso</div><div class="kpi-value">${pct}%</div><div class="kpi-sub">${done} de ${total} tareas</div></div>
+    <div class="kpi-card k-red">
+      <div class="kpi-label">Críticas pendientes</div><div class="kpi-value">${criticas}</div><div class="kpi-sub">bloquean la apertura</div></div>
+    <div class="kpi-card">
+      <div class="kpi-label">Días para apertura</div><div class="kpi-value">${dias>0?dias:'🎉'}</div><div class="kpi-sub">1 de diciembre 2026</div></div>
+    <div class="kpi-card">
+      <div class="kpi-label">Responsables</div><div class="kpi-value">${responsables.length}</div><div class="kpi-sub">${estado.secciones.length} secciones</div></div>`;
+  document.getElementById('topbar-sub').textContent=`${done} completadas · ${criticas} críticas pendientes · ${dias} días para apertura`;
+  document.getElementById('sb-pct').textContent=pct+'%';
+  document.getElementById('sb-fill').style.width=pct+'%';
+}
+
+function renderSidebar(){
+  document.getElementById('sb-secciones').innerHTML=estado.secciones.map(s=>{
+    const d=s.tareas.filter(t=>t.done).length;
+    return `<div class="sb-item" onclick="scrollASeccion('${s.id}')">
+      <span class="sb-dot" style="background:${colorHex(s.color)}"></span>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.nombre.replace(/—.*/,'').trim()}</span>
+      <span class="sb-count">${d}/${s.tareas.length}</span></div>`;
+  }).join('');
+  document.getElementById('sb-personas').innerHTML=responsables.length
+    ? responsables.map(r=>{
+        const mis=estado.secciones.flatMap(s=>s.tareas).filter(t=>(t.responsables||[]).includes(r.id));
+        return `<div class="sb-user-chip">
+          <div class="avatar" style="background:${r.color}">${initials(r.nombre)}</div>
+          <span style="flex:1">${esc(r.nombre)}</span>
+          <span class="sb-count">${mis.filter(t=>t.done).length}/${mis.length}</span></div>`;
+      }).join('')
+    : '<div style="padding:4px 20px;font-size:11px;color:rgba(255,255,255,.3)">Sin responsables</div>';
+}
+
+function renderFiltros(){
+  document.getElementById('filtros-din').innerHTML=
+    `<button class="filtro-btn${filtroActivo==='todos'?' active':''}" onclick="aplicarFiltro('todos')">Todas</button>
+     <div class="filtro-sep"></div>
+     <button class="filtro-btn f-critica${filtroActivo==='critica'?' active':''}" onclick="aplicarFiltro('critica')">🔴 Críticas</button>
+     <div class="filtro-sep"></div>`+
+    categorias.map(c=>`<button class="filtro-btn${filtroActivo===c.id?' active':''}"
+      style="${filtroActivo===c.id?`background:${c.color};border-color:${c.color};color:#fff`:''}"
+      onclick="aplicarFiltro('${c.id}')">${c.emoji} ${c.nombre}</button>`).join('');
+}
+
+function renderSelectCat(){
+  const sel=document.getElementById('tar-tag'); if(!sel)return;
+  const val=sel.value;
+  sel.innerHTML=categorias.map(c=>`<option value="${c.id}">${c.emoji} ${c.nombre}</option>`).join('');
+  if(categorias.find(c=>c.id===val)) sel.value=val;
+}
+
+function renderCronograma(){
+  const cont=document.getElementById('secciones-container'); cont.innerHTML='';
+  estado.secciones.forEach(sec=>{
+    const done=sec.tareas.filter(t=>t.done).length, total=sec.tareas.length;
+    const div=document.createElement('div'); div.className='seccion'; div.id=`sec-${sec.id}`;
+    div.innerHTML=`
+      <div class="seccion-header" onclick="toggleSec('${sec.id}')">
+        <div style="width:10px;height:10px;border-radius:50%;flex-shrink:0;background:${colorHex(sec.color)}"></div>
+        <div class="sec-title-wrap">
+          <input class="sec-title" value="${esc(sec.nombre)}" onclick="event.stopPropagation()"
+            onchange="editNombreSec('${sec.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+          <div class="sec-sub">${esc(sec.periodo)}</div>
+        </div>
+        <div class="sec-meta">
+          <span class="sec-prog">${done}/${total}</span>
+          <div class="sec-actions" onclick="event.stopPropagation()">
+            <button class="icon-btn" onclick="abrirModalSeccion('${sec.id}')">✏️</button>
+            <button class="icon-btn danger" onclick="eliminarSec('${sec.id}')">🗑</button>
+          </div>
+          <span style="font-size:11px;color:var(--text-3)">${sec.abierta?'▼':'▶'}</span>
+        </div>
+      </div>
+      <div class="tareas-list${sec.abierta?'':' hidden'}" id="tl-${sec.id}">
+        ${sec.tareas.map(t=>renderTareaRow(sec.id,t)).join('')}
+        <div class="add-tarea" onclick="abrirModalTarea('${sec.id}')">+ Agregar tarea</div>
+      </div>`;
+    cont.appendChild(div);
+  });
+}
+
+function renderTareaRow(secId,t){
+  const cat=getCat(t.tag);
+  const tagColor=cat?cat.color:'#888';
+  const resps=(t.responsables||[]).map(rid=>{ const r=getResp(rid); return r?`<span class="resp-badge" style="background:${r.color}">${initials(r.nombre)}</span>`:''; }).join('');
+  return `<div class="tarea-row${t.done?' done':''}${t.critica?' critica':''}" id="tr-${secId}-${t.id}" data-tag="${t.tag||''}">
+    <div class="check" onclick="toggleTarea('${secId}','${t.id}')"><span class="check-icon">✓</span></div>
+    <div class="tarea-body">
+      <input class="tarea-title-input" value="${esc(t.titulo)}"
+        onchange="editTituloTarea('${secId}','${t.id}',this.value)"
+        onkeydown="if(event.key==='Enter')this.blur()" onclick="event.stopPropagation()">
+      <div class="tarea-meta-row">
+        ${t.mes?`<span class="mes-badge">📅 ${esc(t.mes)}</span>`:''}
+        ${cat?`<span class="tag" style="background:${tagColor}18;color:${tagColor}">${cat.emoji} ${cat.nombre}</span>`:''}
+        ${t.critica?'<span class="tag tag-critica">🔴 Crítica</span>':''}
+        ${resps}
+      </div>
+    </div>
+    <div class="tarea-actions">
+      <button class="icon-btn" onclick="abrirModalTarea('${secId}','${t.id}')">✏️</button>
+      <button class="icon-btn danger" onclick="eliminarTarea('${secId}','${t.id}')">🗑</button>
+    </div>
+  </div>`;
+}
+
+function renderVistaResp(){
+  const grid=document.getElementById('resp-grid');
+  if(!responsables.length){ grid.innerHTML='<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--text-3)">No hay responsables definidos. Clic en "👤 Responsables" para agregar.</div>'; return; }
+  const todas=estado.secciones.flatMap(s=>s.tareas.map(t=>({...t,_sec:s.nombre})));
+  grid.innerHTML=responsables.map(r=>{
+    const mis=todas.filter(t=>(t.responsables||[]).includes(r.id));
+    const done=mis.filter(t=>t.done).length, crit=mis.filter(t=>t.critica&&!t.done).length;
+    return `<div class="resp-card">
+      <div class="resp-card-header">
+        <div class="avatar" style="background:${r.color};width:32px;height:32px;font-size:13px">${initials(r.nombre)}</div>
+        <div><div class="resp-card-name">${esc(r.nombre)}</div>
+        <div class="resp-card-meta">${done}/${mis.length} completadas${crit?' · '+crit+' críticas':''}</div></div>
+      </div>
+      <div class="resp-tareas">${mis.length?mis.map(t=>`
+        <div class="resp-tarea${t.done?' done':''}${t.critica?' critica':''}" onclick="toggleTareaById('${t.id}')">
+          <div class="resp-check"><span class="resp-check-icon">✓</span></div>
+          <div><div class="resp-tarea-title">${esc(t.titulo)}</div>
+          <div class="resp-tarea-meta">${t.mes?'📅 '+esc(t.mes)+' · ':''}${esc(t._sec.replace(/—.*/,'').trim())}${t.critica?' · 🔴':''}</div></div>
+        </div>`).join(''):'<div class="resp-empty">Sin tareas asignadas</div>'}
+      </div></div>`;
+  }).join('');
+}
+
+// ── INTERACCIONES ─────────────────────────────────────────────
+window.setVista = v=>{
+  vistaActual=v;
+  document.getElementById('sb-cron').classList.toggle('active',v==='cronograma');
+  document.getElementById('sb-resp').classList.toggle('active',v==='responsables');
+  document.getElementById('cronograma-view').classList.toggle('hidden',v!=='cronograma');
+  document.getElementById('responsables-view').classList.toggle('hidden',v!=='responsables');
+  const rvEl = document.getElementById('responsables-view');
+  rvEl.style.display = v==='responsables'?'block':'none';
+  document.getElementById('filtros-bar').classList.toggle('hidden',v!=='cronograma');
+  document.getElementById('vista-titulo').textContent=v==='cronograma'?'Cronograma de apertura':'Tareas por responsable';
+  if(v==='responsables') renderVistaResp();
+};
+
+window.toggleSec = id=>{
+  const s=estado.secciones.find(s=>s.id===id); if(s){ s.abierta=!s.abierta; save(); renderCronograma(); }
+};
+window.toggleTarea = (secId,tid)=>{
+  const s=estado.secciones.find(s=>s.id===secId); if(!s)return;
+  const t=s.tareas.find(t=>t.id===tid); if(t){ t.done=!t.done; save(); renderTodo(); }
+};
+window.toggleTareaById = tid=>{
+  for(const s of estado.secciones){ const t=s.tareas.find(t=>t.id===tid); if(t){ t.done=!t.done; save(); renderTodo(); return; } }
+};
+window.editNombreSec = (id,val)=>{ const s=estado.secciones.find(s=>s.id===id); if(s){ s.nombre=val; save(); renderSidebar(); } };
+window.editTituloTarea = (secId,tid,val)=>{ const s=estado.secciones.find(s=>s.id===secId); if(!s)return; const t=s.tareas.find(t=>t.id===tid); if(t){ t.titulo=val; save(); } };
+window.scrollASeccion = id=>{ setVista('cronograma'); setTimeout(()=>{ const el=document.getElementById(`sec-${id}`); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },100); };
+
+window.aplicarFiltro = tag=>{
+  filtroActivo=tag; renderFiltros();
+  document.querySelectorAll('.tarea-row').forEach(row=>{
+    if(tag==='todos'){ row.classList.remove('oculta'); return; }
+    if(tag==='critica'){ row.classList.toggle('oculta',!row.classList.contains('critica')); return; }
+    row.classList.toggle('oculta', row.dataset.tag!==tag);
+  });
+  document.querySelectorAll('.seccion').forEach(sec=>{
+    const tl=sec.querySelector('.tareas-list');
+    if(!tl||tl.classList.contains('hidden')){ sec.style.display=''; return; }
+    sec.style.display=[...tl.querySelectorAll('.tarea-row:not(.oculta)')].length?'':'none';
+  });
+};
+
+// ── MODAL SECCION ─────────────────────────────────────────────
+window.abrirModalSeccion = secId=>{
+  editSecId=secId||null;
+  const s=secId&&estado.secciones.find(s=>s.id===secId);
+  document.getElementById('modal-sec-h').textContent=s?'Editar sección':'Nueva sección';
+  document.getElementById('sec-nombre').value=s?s.nombre:'';
+  document.getElementById('sec-periodo').value=s?s.periodo:'';
+  document.getElementById('sec-color').value=s?s.color:'col-blue';
+  document.getElementById('modal-seccion').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('sec-nombre').focus(),50);
+};
+window.guardarSeccion = ()=>{
+  const nombre=document.getElementById('sec-nombre').value.trim(); if(!nombre)return;
+  const data={nombre,periodo:document.getElementById('sec-periodo').value.trim(),color:document.getElementById('sec-color').value};
+  if(editSecId){ const s=estado.secciones.find(s=>s.id===editSecId); if(s) Object.assign(s,data); }
+  else estado.secciones.push({id:uid(),...data,abierta:true,tareas:[]});
+  cerrarModales(); save(); renderTodo();
+};
+window.eliminarSec = secId=>{ if(!confirm('¿Eliminar esta sección y todas sus tareas?'))return; estado.secciones=estado.secciones.filter(s=>s.id!==secId); save(); renderTodo(); };
+
+// ── MODAL TAREA ───────────────────────────────────────────────
+window.abrirModalTarea = (secId,tid)=>{
+  editTarCtx={secId,tid:tid||null}; tarRespSel=[];
+  const s=estado.secciones.find(s=>s.id===secId);
+  const t=tid&&s&&s.tareas.find(t=>t.id===tid);
+  document.getElementById('modal-tar-h').textContent=t?'Editar tarea':'Nueva tarea';
+  document.getElementById('tar-titulo').value=t?t.titulo:'';
+  document.getElementById('tar-nota').value=t?t.nota||'':'';
+  document.getElementById('tar-mes').value=t?t.mes||'':'';
+  document.getElementById('tar-tag').value=t?t.tag:(categorias[0]?.id||'');
+  document.getElementById('tar-critica').checked=t?!!t.critica:false;
+  tarRespSel=t?(t.responsables||[]).slice():[];
+  renderRespPills();
+  document.getElementById('modal-tarea').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('tar-titulo').focus(),50);
+};
+function renderRespPills(){
+  const cont=document.getElementById('tar-resp-pills');
+  if(!responsables.length){ cont.innerHTML='<span style="font-size:11px;color:var(--text-3)">Agregá responsables primero.</span>'; return; }
+  cont.innerHTML=responsables.map(r=>{
+    const sel=tarRespSel.includes(r.id);
+    return `<div class="resp-pill${sel?' selected':''}" style="${sel?'background:'+r.color:''}" onclick="toggleRespPill('${r.id}')">
+      <div style="width:18px;height:18px;border-radius:50%;background:${sel?'rgba(255,255,255,.3)':r.color};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff">${initials(r.nombre)}</div>
+      ${esc(r.nombre)}</div>`;
+  }).join('');
+}
+window.toggleRespPill = rid=>{ const i=tarRespSel.indexOf(rid); if(i>=0) tarRespSel.splice(i,1); else tarRespSel.push(rid); renderRespPills(); };
+window.guardarTarea = ()=>{
+  const titulo=document.getElementById('tar-titulo').value.trim(); if(!titulo)return;
+  const {secId,tid}=editTarCtx;
+  const s=estado.secciones.find(s=>s.id===secId); if(!s)return;
+  const data={titulo,nota:document.getElementById('tar-nota').value.trim(),mes:document.getElementById('tar-mes').value.trim(),tag:document.getElementById('tar-tag').value,critica:document.getElementById('tar-critica').checked,responsables:tarRespSel.slice()};
+  if(tid){ const t=s.tareas.find(t=>t.id===tid); if(t) Object.assign(t,data); }
+  else s.tareas.push({id:uid(),done:false,...data});
+  cerrarModales(); save(); renderTodo(); showToast('Tarea guardada ✓');
+};
+window.eliminarTarea = (secId,tid)=>{ const s=estado.secciones.find(s=>s.id===secId); if(!s)return; s.tareas=s.tareas.filter(t=>t.id!==tid); save(); renderTodo(); };
+
+// ── RESPONSABLES ──────────────────────────────────────────────
+window.abrirModalResponsables = ()=>{ renderRespManageList(); document.getElementById('modal-responsables').classList.remove('hidden'); };
+function renderRespManageList(){
+  const cont=document.getElementById('resp-manage-list');
+  cont.innerHTML=responsables.length?responsables.map(r=>`
+    <div class="resp-manage-row">
+      <div class="avatar" style="background:${r.color}">${initials(r.nombre)}</div>
+      <span class="resp-manage-name">${esc(r.nombre)}</span>
+      <input type="color" value="${r.color}" style="width:28px;height:28px;border:none;cursor:pointer;border-radius:4px" onchange="cambiarColorResp('${r.id}',this.value)">
+      <button class="icon-btn danger" onclick="eliminarResp('${r.id}')">🗑</button>
+    </div>`).join(''):'<div style="font-size:12px;color:var(--text-3);padding:8px 0">Sin responsables aún.</div>';
+}
+window.agregarResponsable = ()=>{
+  const n=document.getElementById('resp-nuevo-nombre').value.trim(); if(!n)return;
+  responsables.push({id:uid(),nombre:n,color:document.getElementById('resp-nuevo-color').value});
+  document.getElementById('resp-nuevo-nombre').value='';
+  renderRespManageList(); save(); renderTodo(); showToast(`${n} agregado ✓`);
+};
+window.eliminarResp = rid=>{
+  if(!confirm('¿Eliminar este responsable?'))return;
+  responsables=responsables.filter(r=>r.id!==rid);
+  estado.secciones.forEach(s=>s.tareas.forEach(t=>{ if(t.responsables) t.responsables=t.responsables.filter(r=>r!==rid); }));
+  renderRespManageList(); save(); renderTodo();
+};
+window.cambiarColorResp = (rid,color)=>{ const r=getResp(rid); if(r){ r.color=color; save(); renderTodo(); } };
+
+// ── CATEGORIAS ────────────────────────────────────────────────
+window.abrirModalCategorias = ()=>{ renderCatManageList(); document.getElementById('modal-categorias').classList.remove('hidden'); };
+function renderCatManageList(){
+  document.getElementById('cat-manage-list').innerHTML=categorias.map(c=>`
+    <div class="resp-manage-row">
+      <div style="width:28px;height:28px;border-radius:6px;background:${c.color};display:flex;align-items:center;justify-content:center;font-size:14px">${c.emoji}</div>
+      <input class="fi" value="${esc(c.nombre)}" style="flex:1;padding:5px 8px;font-size:12px" onchange="editNombreCat('${c.id}',this.value)">
+      <input class="fi" value="${esc(c.emoji)}" style="width:44px;text-align:center;padding:5px;font-size:14px" onchange="editEmojiCat('${c.id}',this.value)">
+      <input type="color" value="${c.color}" style="width:32px;height:32px;border:none;cursor:pointer;border-radius:4px" onchange="editColorCat('${c.id}',this.value)">
+      <button class="icon-btn danger" onclick="eliminarCat('${c.id}')" ${categorias.length<=1?'disabled':''}>🗑</button>
+    </div>`).join('');
+}
+window.agregarCategoria = ()=>{
+  const nombre=document.getElementById('cat-nombre').value.trim(); if(!nombre)return;
+  const emoji=document.getElementById('cat-emoji').value.trim()||'📌';
+  categorias.push({id:'cat-'+uid(),emoji,nombre,color:document.getElementById('cat-color').value});
+  document.getElementById('cat-nombre').value=''; document.getElementById('cat-emoji').value='';
+  renderCatManageList(); save(); renderTodo(); showToast(`"${nombre}" agregada ✓`);
+};
+window.editNombreCat = (id,v)=>{ const c=getCat(id); if(c){ c.nombre=v; save(); renderFiltros(); renderSelectCat(); } };
+window.editEmojiCat  = (id,v)=>{ const c=getCat(id); if(c){ c.emoji=v||'📌'; save(); renderCatManageList(); renderFiltros(); renderSelectCat(); } };
+window.editColorCat  = (id,v)=>{ const c=getCat(id); if(c){ c.color=v; save(); renderCatManageList(); renderFiltros(); } };
+window.eliminarCat   = id=>{
+  if(categorias.length<=1){ showToast('Necesitás al menos una categoría'); return; }
+  if(!confirm('¿Eliminar esta categoría?'))return;
+  categorias=categorias.filter(c=>c.id!==id);
+  if(filtroActivo===id) filtroActivo='todos';
+  renderCatManageList(); save(); renderTodo();
+};
+
+// ── CERRAR MODALES ────────────────────────────────────────────
+window.cerrarModales = ()=>['modal-seccion','modal-tarea','modal-responsables','modal-categorias'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) cerrarModales(); }));
+document.getElementById('cat-nombre').addEventListener('keydown',e=>{ if(e.key==='Enter') agregarCategoria(); });
+document.getElementById('resp-nuevo-nombre').addEventListener('keydown',e=>{ if(e.key==='Enter') agregarResponsable(); });
+
+// ── EXPORT ────────────────────────────────────────────────────
+window.exportar = ()=>{
+  const todas=estado.secciones.flatMap(s=>s.tareas);
+  const done=todas.filter(t=>t.done).length;
+  let txt=`MAKAI — PLAN DE APERTURA\nExportado: ${new Date().toLocaleDateString('es')}\nProgreso: ${done}/${todas.length}\n\n`;
+  estado.secciones.forEach(s=>{
+    const d=s.tareas.filter(t=>t.done).length;
+    txt+=`\n${'='.repeat(60)}\n${s.nombre} — ${d}/${s.tareas.length}\n${'='.repeat(60)}\n`;
+    s.tareas.forEach(t=>{
+      const resps=(t.responsables||[]).map(rid=>{ const r=getResp(rid); return r?r.nombre:''; }).filter(Boolean).join(', ');
+      txt+=`\n${t.done?'[✓]':'[ ]'} ${t.critica?'🔴 ':''}${t.titulo}\n`;
+      if(resps) txt+=`    👤 ${resps}\n`;
+      if(t.mes) txt+=`    📅 ${t.mes}\n`;
+      if(t.nota) txt+=`    ${t.nota}\n`;
+    });
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+  a.download='makai-cronograma.txt'; a.click();
+};
+
+init();
+</script>
+</body>
+</html>
